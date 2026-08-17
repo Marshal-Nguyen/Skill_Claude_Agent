@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>CiteFlow Emails — HTML Output</title>
+<style>
+  body { margin:0; background:#0B0B0C; color:#E5E5E5; font-family:-apple-system, "Segoe UI", Helvetica, Arial, sans-serif; padding:48px 60px; }
+  h1 { font-family: 'Archivo Black', Impact, sans-serif; font-size:44px; letter-spacing:-1.2px; margin:0 0 8px; }
+  .kick { font-family:'Space Mono', monospace; font-size:11px; letter-spacing:1.8px; text-transform:uppercase; color:#3CFFD0; font-weight:700; }
+  .sub { color:#949494; max-width:640px; margin:12px 0 32px; font-size:15px; line-height:1.55; }
+  table { width:100%; max-width:980px; border-collapse:collapse; background:#0F0F10; border:1px solid #1F1F1F; border-radius:12px; overflow:hidden; }
+  th, td { text-align:left; padding:12px 16px; border-bottom:1px solid #1F1F1F; font-size:13px; vertical-align:middle; }
+  th { font-family:'Space Mono', monospace; font-size:10px; letter-spacing:1.6px; text-transform:uppercase; color:#949494; background:#131313; }
+  .group { font-family:'Space Mono', monospace; font-size:10px; letter-spacing:1.4px; text-transform:uppercase; color:#3CFFD0; }
+  .name { color:#fff; font-weight:600; }
+  .links a { display:inline-block; padding:6px 10px; margin-right:6px; border:1px solid #2A2A2A; border-radius:6px; color:#E5E5E5; text-decoration:none; font-family:'Space Mono', monospace; font-size:10px; letter-spacing:1.2px; text-transform:uppercase; }
+  .links a:hover { background:#3CFFD0; color:#0F0F10; border-color:#3CFFD0; }
+  .back { display:inline-block; margin-bottom:24px; font-family:'Space Mono', monospace; font-size:11px; letter-spacing:1.4px; text-transform:uppercase; color:#949494; text-decoration:none; }
+  .back:hover { color:#3CFFD0; }
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">← Back to canvas</a>
+<div class="kick">/ CITEFLOW / EMAIL HTML OUTPUT</div>
+<h1>38 render-ready files.</h1>
+<p class="sub">Each email is a complete <code>&lt;!doctype html&gt;</code> document with table-based layout, inline CSS, and bulletproof buttons. Copy any file straight into React Email, Mailgun, Postmark, or paste into Gmail's "view source". Light and dark variants ship side-by-side.</p>
+
+<table>
+  <thead>
+    <tr><th style="width:160px">Group</th><th>Email</th><th style="width:320px">Download / View</th></tr>
+  </thead>
+  <tbody id="rows"></tbody>
+</table>
+
+<script>
+const EMAILS = [
+  ['Auth & Account', 'email_verification',   'Email Verification'],
+  ['Auth & Account', 'magic_link',           'Magic Link Sign-In'],
+  ['Auth & Account', 'password_reset',       'Password Reset'],
+  ['Auth & Account', 'otp_signin',           'OTP Sign-In'],
+  ['Auth & Account', 'otp_verification',     'OTP Email Verification'],
+  ['Auth & Account', 'otp_password_reset',   'OTP Password Reset'],
+  ['Auth & Account', 'change_email',         'Change Email Confirmation'],
+  ['Auth & Account', 'delete_account',       'Delete Account OTP'],
+  ['Auth & Account', 'account_deleted',      'Account Deleted Confirmation'],
+  ['Auth & Account', 'user_banned',          'User Banned'],
+  ['Auth & Account', 'user_unbanned',        'User Unbanned'],
+  ['Team',           'team_invitation',      'Team Invitation'],
+  ['Billing',        'renewal_reminder',     'Renewal Reminder (−3d)'],
+  ['Billing',        'payment_failed_1',     'Payment Failed · Attempt 1'],
+  ['Billing',        'payment_failed_3',     'Payment Failed · Attempt 3'],
+  ['Billing',        'payment_failed_5',     'Payment Failed · Attempt 5 (final)'],
+  ['Billing',        'addon_expiry',         'Add-on Expiry (−3d)'],
+  ['Scan Report',    'ai_report_ready',      'AI Report Ready ⭐'],
+  ['Internal',       'team_contact',         'Team Contact'],
+];
+const rows = document.getElementById('rows');
+EMAILS.forEach(([g, id, name]) => {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td class="group">${g}</td>
+    <td class="name">${name}</td>
+    <td class="links">
+      <a href="${id}.light.html" target="_blank">Light ↗</a>
+      <a href="${id}.dark.html"  target="_blank">Dark ↗</a>
+      <a href="#" data-src="${id}.light.html">Copy source</a>
+    </td>`;
+  rows.appendChild(tr);
+});
+document.addEventListener('click', async (e) => {
+  const a = e.target.closest('a[data-src]');
+  if (!a) return;
+  e.preventDefault();
+  const r = await fetch(a.dataset.src);
+  const txt = await r.text();
+  await navigator.clipboard.writeText(txt);
+  const original = a.textContent;
+  a.textContent = 'Copied ✓';
+  a.style.background = '#3CFFD0';
+  a.style.color = '#0F0F10';
+  setTimeout(() => { a.textContent = original; a.style.background = ''; a.style.color = ''; }, 1400);
+});
+</script>
+</body>
+</html>

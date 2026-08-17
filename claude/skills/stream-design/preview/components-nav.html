@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Card</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>html,body{margin:0;padding:18px 24px;background:var(--canvas-black);color:#fff;overflow:hidden}
+.nav{display:flex;align-items:center;gap:28px}
+.logo{font-family:var(--font-display);font-size:34px;font-weight:900;letter-spacing:1px;margin-right:auto}
+.link{font-family:var(--font-mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#fff;cursor:pointer}
+.link.active{box-shadow:inset 0 -1px 0 0 #3cffd0;padding-bottom:4px}
+.link:hover{color:#3860be}
+.cta{background:#3cffd0;color:#000;border-radius:24px;padding:8px 18px;font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;border:none;cursor:pointer}
+.search{width:16px;height:16px;border:1.5px solid #fff;border-radius:50%;position:relative;display:inline-block}
+.search::after{content:"";position:absolute;right:-5px;bottom:-5px;width:7px;height:1.5px;background:#fff;transform:rotate(45deg)}
+</style></head><body>
+<div class="nav">
+  <div class="logo">STREAM</div>
+  <span class="link active">NEWS</span>
+  <span class="link">REVIEWS</span>
+  <span class="link">PODCASTS</span>
+  <span class="link">VIDEO</span>
+  <span class="search"></span>
+  <button class="cta">SUBSCRIBE</button>
+</div>
+</body></html>

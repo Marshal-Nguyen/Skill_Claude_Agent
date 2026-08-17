@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Card</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>html,body{margin:0;padding:20px;background:var(--canvas-black);color:#fff;overflow:hidden}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;align-items:center;justify-items:center}
+.cell{display:flex;flex-direction:column;align-items:center;gap:6px}
+.lbl{font-family:var(--font-mono);font-size:9px;letter-spacing:1.1px;text-transform:uppercase;color:#949494}
+.ico{width:28px;height:28px;color:#fff;stroke-width:1.75}
+.arr{font-family:var(--font-sans);font-size:26px;color:#3cffd0}
+</style></head><body>
+<div class="grid">
+  <div class="cell"><i data-lucide="search" class="ico"></i><span class="lbl">search</span></div>
+  <div class="cell"><i data-lucide="menu" class="ico"></i><span class="lbl">menu</span></div>
+  <div class="cell"><i data-lucide="mail" class="ico"></i><span class="lbl">mail</span></div>
+  <div class="cell"><i data-lucide="play" class="ico"></i><span class="lbl">play</span></div>
+  <div class="cell"><i data-lucide="headphones" class="ico"></i><span class="lbl">headphones</span></div>
+  <div class="cell"><i data-lucide="rss" class="ico"></i><span class="lbl">rss</span></div>
+  <div class="cell"><span class="arr">→</span><span class="lbl">read more</span></div>
+  <div class="cell"><span class="arr">↗</span><span class="lbl">external</span></div>
+  <div class="cell"><i data-lucide="arrow-right" class="ico"></i><span class="lbl">arrow-right</span></div>
+  <div class="cell"><i data-lucide="x" class="ico"></i><span class="lbl">close</span></div>
+  <div class="cell"><i data-lucide="chevron-down" class="ico"></i><span class="lbl">chevron</span></div>
+  <div class="cell"><i data-lucide="share-2" class="ico"></i><span class="lbl">share</span></div>
+</div>
+<script>lucide.createIcons();</script>
+</body></html>

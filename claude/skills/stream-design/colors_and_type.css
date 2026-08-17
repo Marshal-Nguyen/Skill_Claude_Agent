@@ -1,0 +1,347 @@
+/* ============================================================
+   Verge-Inspired Design System — Core tokens
+   Colors, typography, radii, spacing, depth
+   ============================================================ */
+
+/* ---------- Fonts (Google Fonts substitutes — see README) ---- */
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap');
+
+:root {
+  /* -------------------- COLOR: Primary hazards -------------- */
+  --jelly-mint: #3cffd0;
+  --verge-ultraviolet: #5200ff;
+
+  /* -------------------- COLOR: Secondary / accent ----------- */
+  --console-mint-border: #309875;
+  --deep-link-blue: #3860be;
+  --focus-cyan: #1eaedb;
+  --purple-rule: #3d00bf;
+
+  /* -------------------- COLOR: Surfaces --------------------- */
+  --canvas-black: #131313;
+  --surface-slate: #2d2d2d;
+  --image-frame: #313131;
+  --hazard-white: #ffffff;
+  --absolute-black: #000000;
+
+  /* -------------------- COLOR: Text ------------------------- */
+  --text-primary: #ffffff;
+  --text-secondary: #949494;
+  --text-muted: #e9e9e9;
+  --text-inverted: #131313;
+  --text-on-black-tile: #000000;
+
+  /* -------------------- COLOR: States ----------------------- */
+  --focus-ring: #1eaedb;
+  --overlay-black: rgba(0, 0, 0, 0.33);
+  --pressed-gray: #8c8c8c;
+  --hover-white-glass: rgba(255, 255, 255, 0.2);
+  --hover-ring: #c2c2c2;
+  --active-bg: rgba(140, 140, 140, 0.87);
+
+  /* -------------------- COLOR: Story-tile palette ---------- */
+  --tile-mint: #3cffd0;
+  --tile-ultraviolet: #5200ff;
+  --tile-yellow: #ffe24c;
+  --tile-pink: #ff4fa1;
+  --tile-orange: #ff7a29;
+  --tile-electric-blue: #2b5bff;
+  --tile-white: #ffffff;
+
+  /* -------------------- TYPE: Families ---------------------- */
+  /* Manuka (proprietary) → Archivo Black — flag substitution */
+  --font-display: 'Archivo Black', Impact, 'Helvetica Neue', Helvetica, sans-serif;
+  /* PolySans (proprietary) → Space Grotesk */
+  --font-sans: 'Space Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  /* PolySans Mono (proprietary) → Space Mono */
+  --font-mono: 'Space Mono', 'Courier New', Courier, monospace;
+  /* FK Roman Standard (proprietary) → Newsreader */
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+
+  /* -------------------- TYPE: Role tokens ------------------- */
+  /* Display (Manuka-class). +0.12 LH bump vs spec for Archivo Black metrics. */
+  --type-hero-size: 107px;
+  --type-hero-weight: 900;
+  --type-hero-lh: 0.92;         /* spec 0.80 → 0.92 for Archivo Black */
+  --type-hero-ls: 1.07px;
+
+  --type-display-2-size: 90px;
+  --type-display-2-lh: 0.92;
+  --type-display-3-size: 60px;
+  --type-display-3-lh: 0.94;
+
+  /* Headlines (PolySans-class) */
+  --type-h-large-size: 34px;
+  --type-h-large-weight: 700;
+  --type-h-large-lh: 1.00;
+
+  --type-h-wide-size: 32px;
+  --type-h-wide-weight: 400;
+  --type-h-wide-lh: 1.10;
+  --type-h-wide-ls: 0.32px;
+
+  --type-h-medium-size: 24px;
+  --type-h-medium-weight: 700;
+  --type-h-medium-lh: 1.00;
+
+  --type-h-small-size: 20px;
+  --type-h-small-weight: 700;
+  --type-h-small-lh: 1.00;
+
+  /* Signature "fashion whisper" */
+  --type-whisper-size: 19px;
+  --type-whisper-weight: 300;
+  --type-whisper-lh: 1.20;
+  --type-whisper-ls: 1.9px;
+
+  /* Labels */
+  --type-label-xl-size: 18px;
+  --type-label-xl-ls: 1.8px;
+  --type-label-eyebrow-size: 12px;
+  --type-label-eyebrow-ls: 1.8px;
+  --type-label-tag-size: 12px;
+  --type-label-tag-ls: 0.72px;
+  --type-label-micro-size: 11px;
+  --type-label-micro-ls: 1.1px;
+  --type-label-nano-size: 10px;
+  --type-label-nano-ls: 1.5px;
+
+  /* Body */
+  --type-body-bold-size: 16px;
+  --type-body-size: 16px;
+  --type-body-lh: 1.60;
+  --type-body-compact-size: 13px;
+  --type-body-compact-lh: 1.60;
+  --type-inline-size: 15px;
+  --type-inline-ls: 0.15px;
+
+  /* Mono */
+  --type-mono-btn-size: 12px;
+  --type-mono-btn-weight: 600;
+  --type-mono-btn-lh: 2.00;
+  --type-mono-btn-ls: 1.5px;
+  --type-mono-ts-size: 11px;
+  --type-mono-ts-weight: 500;
+  --type-mono-ts-ls: 1.1px;
+
+  /* Serif (print voice) */
+  --type-serif-body-size: 16px;
+  --type-serif-body-lh: 1.30;
+  --type-serif-body-ls: -0.16px;
+  --type-serif-caption-size: 20px;
+  --type-serif-caption-lh: 1.20;
+
+  /* -------------------- SPACING ----------------------------- */
+  --space-1: 1px;
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-5: 5px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-9: 9px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-15: 15px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-25: 25px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-64: 64px;
+
+  /* -------------------- RADIUS ------------------------------ */
+  --radius-2: 2px;   /* typewriter tag */
+  --radius-3: 3px;   /* inline image */
+  --radius-4: 4px;   /* nested card image */
+  --radius-20: 20px; /* standard pill card */
+  --radius-24: 24px; /* feature tile / primary button */
+  --radius-30: 30px; /* large promo button */
+  --radius-40: 40px; /* outlined CTA pill */
+  --radius-pill: 9999px;
+  --radius-circle: 50%;
+
+  /* -------------------- BORDER SYSTEM ----------------------- */
+  --border-hairline-white: 1px solid var(--hazard-white);
+  --border-hairline-frame: 1px solid var(--image-frame);
+  --border-hazard-mint: 1px solid var(--jelly-mint);
+  --border-hazard-uv: 1px solid var(--verge-ultraviolet);
+  --border-rail-purple: 1px solid var(--purple-rule);
+
+  /* -------------------- DEPTH (not shadows) ---------------- */
+  --ring-atmospheric: 0 0 0 1px rgba(0, 0, 0, 0.33);
+  --underline-mint: inset 0 -1px 0 0 var(--jelly-mint);
+  --underline-white: inset 0 -1px 0 0 var(--hazard-white);
+  --underline-black: inset 0 -1px 0 0 var(--absolute-black);
+
+  /* -------------------- MOTION ------------------------------ */
+  --ease: cubic-bezier(0.2, 0.6, 0.2, 1);
+  --dur-fast: 150ms;
+  --dur-med: 180ms;
+
+  /* -------------------- LAYOUT ------------------------------ */
+  --container-max: 1300px;
+  --container-pad-desktop: 48px;
+  --container-pad-mobile: 24px;
+}
+
+/* ============================================================
+   SEMANTIC ELEMENT STYLES
+   Apply to any page that imports this stylesheet.
+   ============================================================ */
+
+html, body {
+  background: var(--canvas-black);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: var(--type-body-lh);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--jelly-mint);
+  color: var(--absolute-black);
+}
+
+/* ---------- Headings -------------------------------------- */
+h1, .h1 {
+  font-family: var(--font-display);
+  font-size: var(--type-hero-size);
+  font-weight: var(--type-hero-weight);
+  line-height: var(--type-hero-lh);
+  letter-spacing: var(--type-hero-ls);
+  margin: 0;
+  text-transform: none;
+}
+h2, .h2 {
+  font-family: var(--font-display);
+  font-size: var(--type-display-3-size);
+  font-weight: 900;
+  line-height: var(--type-display-3-lh);
+  margin: 0;
+}
+h3, .h3 {
+  font-family: var(--font-sans);
+  font-size: var(--type-h-large-size);
+  font-weight: var(--type-h-large-weight);
+  line-height: var(--type-h-large-lh);
+  margin: 0;
+}
+h4, .h4 {
+  font-family: var(--font-sans);
+  font-size: var(--type-h-medium-size);
+  font-weight: var(--type-h-medium-weight);
+  line-height: var(--type-h-medium-lh);
+  margin: 0;
+}
+h5, .h5 {
+  font-family: var(--font-sans);
+  font-size: var(--type-h-small-size);
+  font-weight: var(--type-h-small-weight);
+  line-height: var(--type-h-small-lh);
+  margin: 0;
+}
+
+/* ---------- Body ------------------------------------------- */
+p {
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-lh);
+  font-weight: 500;
+  margin: 0 0 1em 0;
+}
+p.compact {
+  font-size: var(--type-body-compact-size);
+  line-height: var(--type-body-compact-lh);
+}
+p.serif {
+  font-family: var(--font-serif);
+  font-size: var(--type-serif-body-size);
+  line-height: var(--type-serif-body-lh);
+  letter-spacing: var(--type-serif-body-ls);
+  font-weight: 400;
+}
+
+/* ---------- Kickers / labels / tags ------------------------ */
+.kicker, .eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--type-label-eyebrow-size);
+  font-weight: 400;
+  letter-spacing: var(--type-label-eyebrow-ls);
+  text-transform: uppercase;
+  line-height: 1.3;
+}
+.whisper {
+  font-family: var(--font-sans);
+  font-size: var(--type-whisper-size);
+  font-weight: var(--type-whisper-weight);
+  letter-spacing: var(--type-whisper-ls);
+  line-height: var(--type-whisper-lh);
+  text-transform: uppercase;
+}
+.tag {
+  font-family: var(--font-sans);
+  font-size: var(--type-label-tag-size);
+  letter-spacing: var(--type-label-tag-ls);
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+.caption-micro {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+}
+.meta-nano {
+  font-family: var(--font-sans);
+  font-size: var(--type-label-nano-size);
+  font-weight: 500;
+  letter-spacing: var(--type-label-nano-ls);
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+/* ---------- Mono (always uppercase) ------------------------ */
+.mono, .mono-label, .mono-timestamp {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  font-size: var(--type-mono-ts-size);
+  font-weight: var(--type-mono-ts-weight);
+  letter-spacing: var(--type-mono-ts-ls);
+  line-height: 1.2;
+}
+.mono-btn {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  font-size: var(--type-mono-btn-size);
+  font-weight: var(--type-mono-btn-weight);
+  letter-spacing: var(--type-mono-btn-ls);
+  line-height: var(--type-mono-btn-lh);
+}
+
+/* ---------- Links ------------------------------------------ */
+a {
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease);
+}
+a:hover {
+  color: var(--deep-link-blue);
+}
+a:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ---------- Code ------------------------------------------- */
+code, .code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--surface-slate);
+  padding: 2px 6px;
+  border-radius: var(--radius-2);
+}

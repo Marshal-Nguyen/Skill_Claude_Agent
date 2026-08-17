@@ -1,0 +1,14 @@
+# Không bao giờ đẩy: secret & state cục bộ của Claude Code
+.credentials.json
+settings.json
+settings.local.json
+history.jsonl
+*.log
+.env
+.env.*
+node_modules/
+__pycache__/
+.DS_Store
+
+# rác plugin impeccable
+.impeccable/

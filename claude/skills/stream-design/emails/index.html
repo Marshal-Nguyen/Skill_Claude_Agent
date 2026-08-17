@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>CiteFlow — Transactional Email System</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"/>
+<style>
+  html, body { margin:0; background:#0B0B0C; color:#fff; font-family:'Space Grotesk', sans-serif; }
+  * { box-sizing:border-box; }
+  .chrome {
+    background:#0F0F10; border:1px solid #1F1F1F; border-radius:14px;
+    overflow:hidden; box-shadow: 0 0 0 1px rgba(255,255,255,0.02);
+    display:flex; flex-direction:column;
+  }
+  .chrome-top {
+    display:flex; align-items:center; gap:10px; padding:10px 14px;
+    background:#141415; border-bottom:1px solid #1F1F1F;
+  }
+  .chrome-dot { width:10px; height:10px; border-radius:50%; background:#2A2A2A; }
+  .chrome-title {
+    font-family:'Space Mono', monospace; font-size:10px; letter-spacing:1.4px;
+    text-transform:uppercase; color:#949494; flex:1; text-align:center;
+  }
+  .chrome-body { flex:1; background:#1A1A1B; overflow:hidden; position:relative; }
+  .chrome-body iframe {
+    width:100%; height:100%; border:0; display:block; background:transparent;
+  }
+  .canvas-bg {
+    background:
+      radial-gradient(1100px 520px at 50% -120px, rgba(60,255,208,0.05), transparent 70%),
+      #0B0B0C;
+  }
+  .scroll-note {
+    font-family:'Space Mono', monospace; font-size:9px; letter-spacing:1.4px;
+    color:#555; text-transform:uppercase; text-align:center; padding:4px 0;
+    background:#0F0F10; border-top:1px solid #1F1F1F;
+  }
+  .subj-table {
+    width:100%; border-collapse:collapse;
+    font-family:'Space Grotesk', sans-serif;
+  }
+  .subj-table th, .subj-table td {
+    text-align:left; padding:12px 14px; border-bottom:1px solid #1F1F1F;
+    font-size:13px; color:#E5E5E5; vertical-align:top;
+  }
+  .subj-table th {
+    font-family:'Space Mono', monospace; font-size:10px; letter-spacing:1.6px;
+    text-transform:uppercase; color:#949494; font-weight:700; background:#0F0F10;
+  }
+  .subj-table td:first-child {
+    font-family:'Space Mono', monospace; font-size:11px; letter-spacing:1.4px;
+    text-transform:uppercase; color:#3CFFD0; width:140px;
+  }
+  .subj-table .subj {
+    color:#fff; font-weight:600; font-size:14px;
+  }
+  .subj-table .pre {
+    color:#949494; font-size:12px; margin-top:4px; display:block;
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script src="cfe.js"></script>
+<script src="templates.js"></script>
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+
+<script type="text/babel">
+const { useState, useMemo, useRef, useEffect } = React;
+
+const DEFAULTS = /*EDITMODE-BEGIN*/{
+  "mode": "light",
+  "width": "desktop",
+  "paymentAttempt": 1
+}/*EDITMODE-END*/;
+
+const EMAIL_META = [
+  // Auth & Account
+  { group:'Auth & Account', id:'email_verification',   name:'Email Verification',        subj:'Verify your CiteFlow email',                            pre:'One click to start monitoring your first URL.' },
+  { group:'Auth & Account', id:'magic_link',           name:'Magic Link Sign-In',        subj:'Sign in to CiteFlow — one-tap link',                    pre:'Single-use sign-in link. Expires in 15 minutes.' },
+  { group:'Auth & Account', id:'password_reset',       name:'Password Reset',            subj:'Reset your CiteFlow password',                          pre:'Reset your password. Link expires in 1 hour.' },
+  { group:'Auth & Account', id:'otp_signin',           name:'OTP Sign-In',               subj:'Your CiteFlow sign-in code: 482917',                    pre:'6-digit code expires in 10 minutes.' },
+  { group:'Auth & Account', id:'otp_verification',     name:'OTP Email Verification',    subj:'Your CiteFlow verification code: 308246',               pre:'Enter this 6-digit code to finish signing up.' },
+  { group:'Auth & Account', id:'otp_password_reset',   name:'OTP Password Reset',        subj:'Your CiteFlow password reset code: 917403',             pre:'Never share this code.' },
+  { group:'Auth & Account', id:'change_email',         name:'Change Email',              subj:'Confirm your new CiteFlow email address',               pre:'Confirm the switch to alex.chen@acme.io.' },
+  { group:'Auth & Account', id:'delete_account',       name:'Delete Account OTP',        subj:'Confirm account deletion — enter code to proceed',      pre:'Last step to permanently delete your account.' },
+  { group:'Auth & Account', id:'account_deleted',      name:'Account Deleted',           subj:'Your CiteFlow account has been deleted',                pre:'All data has been permanently removed.' },
+  { group:'Auth & Account', id:'user_banned',          name:'User Banned',               subj:'Your CiteFlow account has been suspended',              pre:'Account suspended. Appeal within 7 days.' },
+  { group:'Auth & Account', id:'user_unbanned',        name:'User Unbanned',             subj:'Welcome back to CiteFlow — access restored',            pre:'Your account is active again.' },
+  // Team
+  { group:'Team',           id:'team_invitation',      name:'Team Invitation',           subj:'Daniel Kim invited you to Acme Growth on CiteFlow',     pre:'Join the team on CiteFlow — shared URLs, reports, billing.' },
+  // Billing
+  { group:'Billing',        id:'renewal_reminder',     name:'Renewal Reminder (−3d)',    subj:'Heads up — CiteFlow Premium renews in 3 days',          pre:'$831.00 USD will renew your Premium plan on Apr 25.' },
+  { group:'Billing',        id:'payment_failed_1',     name:'Payment Failed · Attempt 1', subj:'Payment failed — we\'ll retry in 48h',                 pre:'Your CiteFlow Premium charge was declined.' },
+  { group:'Billing',        id:'payment_failed_3',     name:'Payment Failed · Attempt 3', subj:'Third payment attempt failed — update card',           pre:'Suspension in 3 days unless the card is updated.' },
+  { group:'Billing',        id:'payment_failed_5',     name:'Payment Failed · Attempt 5 (final)', subj:'FINAL NOTICE: 24h until CiteFlow suspension',  pre:'Final retry tonight. Suspension in 24h.' },
+  { group:'Billing',        id:'addon_expiry',         name:'Add-on Expiry (−3d)',       subj:'Your AI Report Boost expires in 3 days',                pre:'14 unused reports expire Apr 25.' },
+  // Scan Report
+  { group:'Scan Report',    id:'ai_report_ready',      name:'AI Report Ready ⭐',        subj:'Your AI visibility report is ready — score 72/100',    pre:'Score: 72/100 · STRONG. Gemini needs schema fixes.' },
+  // Internal
+  { group:'Internal',       id:'team_contact',         name:'Team Contact (Internal)',   subj:'[CiteFlow Contact] Northwind — Enterprise + SSO',       pre:'New enterprise inquiry from priya@northwind.co.' },
+];
+
+function buildHtml(id, mode, width) {
+  const w = width === 'mobile' ? 360 : 600;
+  if (id.startsWith('payment_failed_')) {
+    const attempt = parseInt(id.slice(-1), 10);
+    return CFE_EMAILS.payment_failed({ mode, width: w, attempt });
+  }
+  const fn = CFE_EMAILS[id];
+  return fn ? fn({ mode, width: w }) : '<div>missing</div>';
+}
+
+function EmailFrame({ id, mode, width }) {
+  const ref = useRef(null);
+  const html = useMemo(() => buildHtml(id, mode, width), [id, mode, width]);
+  useEffect(() => {
+    if (!ref.current) return;
+    const doc = ref.current.contentDocument;
+    doc.open(); doc.write(html); doc.close();
+  }, [html]);
+  return (
+    <div className="chrome" style={{ width:'100%', height:'100%' }}>
+      <div className="chrome-top">
+        <div className="chrome-dot"></div>
+        <div className="chrome-dot"></div>
+        <div className="chrome-dot"></div>
+        <div className="chrome-title">{width === 'mobile' ? 'MOBILE · 375px' : 'DESKTOP · 600px'} — {mode.toUpperCase()}</div>
+        <div style={{width:30}}/>
+      </div>
+      <div className="chrome-body">
+        <iframe ref={ref} title={id} scrolling="yes"/>
+      </div>
+      <div className="scroll-note">SCROLL INSIDE FRAME · RENDERED FROM REAL EMAIL HTML</div>
+    </div>
+  );
+}
+
+function SystemOverview({ mode }) {
+  // Visual design system panel — components, colors, type
+  const t = CFE.T[mode];
+  const swatches = [
+    { name:'ACCENT · MINT', hex:'#3CFFD0', color:'#0F0F10' },
+    { name:'BG · LIGHT', hex:'#F4F4F4', color:'#0F0F10' },
+    { name:'BG · DARK', hex:'#07070A', color:'#FFFFFF' },
+    { name:'SURFACE LIGHT', hex:'#FFFFFF', color:'#0F0F10' },
+    { name:'SURFACE DARK', hex:'#131313', color:'#FFFFFF' },
+    { name:'DESTRUCTIVE', hex:'#FF5D5D', color:'#FFFFFF' },
+    { name:'WARNING', hex:'#FFB020', color:'#0F0F10' },
+    { name:'BORDER LIGHT', hex:'#E5E5E5', color:'#6B6B6B' },
+  ];
+  const bg = mode === 'dark' ? '#07070A' : '#F4F4F4';
+  const text = mode === 'dark' ? '#fff' : '#0F0F10';
+  const textMuted = mode === 'dark' ? '#949494' : '#6B6B6B';
+  const surf = mode === 'dark' ? '#131313' : '#FFFFFF';
+  const border = mode === 'dark' ? '#1F1F1F' : '#E5E5E5';
+
+  return (
+    <div style={{ background:bg, color:text, padding:48, fontFamily:'-apple-system, "Segoe UI", Helvetica, Arial, sans-serif', minHeight:'100%' }}>
+      {/* Display */}
+      <div style={{ fontFamily:"'Space Mono', monospace", fontSize:11, letterSpacing:1.8, textTransform:'uppercase', color:'#3CFFD0', marginBottom:14, fontWeight:700 }}>
+        / CITEFLOW / EMAIL DESIGN SYSTEM
+      </div>
+      <div style={{ fontFamily:"'Archivo Black', Impact, sans-serif", fontSize:56, lineHeight:0.95, letterSpacing:-1.5, fontWeight:900 }}>
+        The email<br/>system.
+      </div>
+      <div style={{ fontSize:16, color:textMuted, maxWidth:520, marginTop:16, lineHeight:1.55 }}>
+        Building blocks for 17 transactional emails. Real table-based HTML, bulletproof buttons, light + dark aware, no web fonts.
+      </div>
+
+      {/* Color palette */}
+      <div style={{ marginTop:40, display:'grid', gridTemplateColumns:'repeat(4, 1fr)', gap:14 }}>
+        {swatches.map(s => (
+          <div key={s.hex} style={{ background:s.hex, color:s.color, borderRadius:12, border:`1px solid ${border}`, padding:'28px 16px 14px', minHeight:96 }}>
+            <div style={{ fontFamily:"'Space Mono', monospace", fontSize:9, letterSpacing:1.4, fontWeight:700 }}>{s.name}</div>
+            <div style={{ fontFamily:"'Space Mono', monospace", fontSize:13, marginTop:20, fontWeight:700 }}>{s.hex}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Components demo row — uses iframes too */}
+      <div style={{ marginTop:40 }}>
+        <div style={{ fontFamily:"'Space Mono', monospace", fontSize:11, letterSpacing:1.8, textTransform:'uppercase', color:textMuted, fontWeight:700, marginBottom:14 }}>
+          COMPONENT VOCABULARY
+        </div>
+        <div style={{ background:surf, border:`1px solid ${border}`, borderRadius:14, padding:28, display:'grid', gridTemplateColumns:'repeat(3, 1fr)', gap:24 }}>
+          {[
+            { k:'PRIMARY BUTTON', v:'Bulletproof · mint fill · radius 8' },
+            { k:'SECONDARY BUTTON', v:'Outline mint · transparent bg' },
+            { k:'DESTRUCTIVE', v:'#FF5D5D fill · only Delete Account' },
+            { k:'OTP BLOCK', v:'6-digit · mono 34px · tracking 10' },
+            { k:'SCORE CARD', v:'Donut /100 · color-banded' },
+            { k:'INFO ROW', v:'Label/value · mono labels · hairline' },
+            { k:'ALERT BANNER', v:'info / warning / destructive / success' },
+            { k:'SIGNATURE', v:'— The CiteFlow Team · mark 18px' },
+            { k:'EMAIL LAYOUT', v:'600px · wordmark header · mint rule · footer' },
+          ].map(c => (
+            <div key={c.k} style={{ borderLeft:'2px solid #3CFFD0', paddingLeft:14 }}>
+              <div style={{ fontFamily:"'Space Mono', monospace", fontSize:10, letterSpacing:1.6, color:'#3CFFD0', fontWeight:700 }}>{c.k}</div>
+              <div style={{ fontSize:13, color:text, marginTop:6, lineHeight:1.5 }}>{c.v}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SubjectTable() {
+  return (
+    <div style={{ padding:'48px 60px 80px', background:'#0B0B0C' }}>
+      <div style={{ fontFamily:"'Space Mono', monospace", fontSize:11, letterSpacing:1.8, textTransform:'uppercase', color:'#3CFFD0', fontWeight:700 }}>REFERENCE · SUBJECT LINES</div>
+      <h2 style={{ fontFamily:"'Archivo Black', Impact, sans-serif", fontSize:40, letterSpacing:-1, margin:'10px 0 4px', fontWeight:900 }}>Subjects &amp; preheaders.</h2>
+      <div style={{ color:'#949494', fontSize:14, maxWidth:620, marginBottom:26 }}>
+        All 17 subject lines + preheaders. Copy-ready for your ESP. Each preheader stays under 90 characters to render cleanly in Gmail and Apple Mail.
+      </div>
+      <div style={{ border:'1px solid #1F1F1F', borderRadius:14, overflow:'hidden', background:'#0F0F10' }}>
+        <table className="subj-table">
+          <thead>
+            <tr><th style={{width:140}}>ID</th><th>Subject · Preheader</th><th style={{width:180}}>Group</th></tr>
+          </thead>
+          <tbody>
+            {EMAIL_META.map(m => (
+              <tr key={m.id}>
+                <td>{m.id}</td>
+                <td>
+                  <span className="subj">{m.subj}</span>
+                  <span className="pre">{m.pre}</span>
+                </td>
+                <td style={{ fontFamily:"'Space Mono', monospace", fontSize:10, letterSpacing:1.4, textTransform:'uppercase', color:'#949494' }}>{m.group}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function Root() {
+  const [tweaks, setTweak] = useTweaks(DEFAULTS);
+  const mode = tweaks.mode;
+  const width = tweaks.width;
+
+  const w = width === 'mobile' ? 420 : 720;
+  const h = 900;
+
+  const groups = {};
+  EMAIL_META.forEach(m => {
+    (groups[m.group] = groups[m.group] || []).push(m);
+  });
+
+  return (
+    <>
+      <DesignCanvas initialScale={0.7}>
+        <DCSection id="overview" title="Overview" subtitle="Palette, components, system rules">
+          <DCArtboard id="system" label="0 · Design system" width={1080} height={760}>
+            <SystemOverview mode={mode}/>
+          </DCArtboard>
+        </DCSection>
+
+        {Object.entries(groups).map(([groupName, items], gi) => (
+          <DCSection key={groupName} id={`g-${gi}`} title={groupName} subtitle={`${items.length} email${items.length>1?'s':''}`}>
+            {items.map((m, i) => (
+              <DCArtboard
+                key={`${m.id}-${mode}-${width}`}
+                id={m.id}
+                label={`${String(gi+1).padStart(2,'0')}.${String(i+1).padStart(2,'0')} · ${m.name}`}
+                width={w}
+                height={h}
+              >
+                <EmailFrame id={m.id} mode={mode} width={width}/>
+              </DCArtboard>
+            ))}
+          </DCSection>
+        ))}
+
+        <DCSection id="subjects" title="Subject lines" subtitle="Reference table for ESP">
+          <DCArtboard id="subjects-ref" label="Subjects & preheaders" width={1080} height={920}>
+            <SubjectTable/>
+          </DCArtboard>
+        </DCSection>
+      </DesignCanvas>
+
+      <TweaksPanel title="Tweaks">
+        <TweakSection label="APPEARANCE"/>
+        <TweakRadio
+          label="Mode"
+          value={tweaks.mode}
+          options={[{ value:'light', label:'Light' }, { value:'dark', label:'Dark' }]}
+          onChange={v => setTweak('mode', v)}
+        />
+        <TweakRadio
+          label="Width"
+          value={tweaks.width}
+          options={[{ value:'desktop', label:'Desktop 600' }, { value:'mobile', label:'Mobile 360' }]}
+          onChange={v => setTweak('width', v)}
+        />
+        <TweakSection label="PAYMENT FAILED"/>
+        <div style={{ fontSize:11, color:'rgba(41,38,27,0.65)', lineHeight:1.5, padding:'4px 0' }}>
+          All 3 escalation stages (attempt 1 · 3 · 5/final) render side-by-side in the Billing row.
+        </div>
+      </TweaksPanel>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<Root/>);
+</script>
+</body>
+</html>

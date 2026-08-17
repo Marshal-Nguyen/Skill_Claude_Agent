@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>STREAM — Homepage</title>
+<link rel="stylesheet" href="../../colors_and_type.css" />
+<style>
+  body { margin: 0; background: #131313; color: #fff; }
+  .stream-bg { background: #131313; min-height: 100vh; }
+  .divider { height: 1px; background: #2a2a2a; max-width: 1300px; margin: 0 auto; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="TopNav.jsx"></script>
+<script type="text/babel" src="Masthead.jsx"></script>
+<script type="text/babel" src="FeatureTile.jsx"></script>
+<script type="text/babel" src="StoryStream.jsx"></script>
+<script type="text/babel" src="TileGrid.jsx"></script>
+<script type="text/babel" src="Newsletter.jsx"></script>
+<script type="text/babel" src="Footer.jsx"></script>
+
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+function App() {
+  const [active, setActive] = useState("NEWS");
+
+  useEffect(() => {
+    const t = setTimeout(() => { try { lucide.createIcons(); } catch(e){} }, 100);
+    return () => clearTimeout(t);
+  }, [active]);
+
+  const storyItems = [
+    { timestamp: "2H AGO", kicker: "POLICY", headline: "FCC votes 3–2 to gut net neutrality, again", deck: "The rule survived two presidents and four chairs. It did not survive this one." },
+    { timestamp: "3H AGO", kicker: "TECH / AI", headline: "Anthropic ships a model that refuses to answer", accent: "#3cffd0", textColor: "#000" },
+    { timestamp: "5H AGO", kicker: "REVIEW", headline: "The ASUS Zenbook is thin enough to cut bread", deck: "A laptop so thin it mostly works." },
+    { timestamp: "7H AGO", kicker: "PODCAST", headline: "This week in subscription fatigue", accent: "#5200ff", textColor: "#fff" },
+    { timestamp: "YESTERDAY", kicker: "SCIENCE", headline: "JWST spots a planet that shouldn't exist" },
+    { timestamp: "YESTERDAY", kicker: "CULTURE", headline: "The rise and fall of the everything app", accent: "#ffe24c", textColor: "#000" },
+  ];
+
+  const tiles = [
+    { kicker: "TRANSPORT", headline: "Waymo opens robotaxis to the entire Bay Area", byline: "BY N. PARK · 1H AGO", fill: "#ff7a29", textColor: "#000", span: 2, tall: true },
+    { kicker: "SPACE", headline: "A fourth Starship attempt, this time with a catch", byline: "BY R. KAUR · 4H AGO", fill: "#2b5bff", textColor: "#fff", tall: true },
+    { kicker: "GAMES", headline: "Nintendo tiptoes into AR", byline: "BY T. OKAFOR · 6H AGO", fill: "#ff4fa1", textColor: "#000" },
+    { kicker: "CREATOR", headline: "YouTube's algorithm gets weirder", byline: "BY S. ALVAREZ · 8H AGO", fill: "#fff", textColor: "#000" },
+    { kicker: "CLIMATE", headline: "The grid is not ready for AI — the grid is not ready for anything", byline: "BY M. LIU · 10H AGO", fill: "#131313", textColor: "#fff" },
+  ];
+
+  return (
+    <div className="stream-bg">
+      <TopNav active={active} onNav={setActive} />
+      <Masthead />
+      <div style={{ maxWidth: 1300, margin: "0 auto", padding: "0 48px 32px" }}>
+        <FeatureTile
+          kicker="THE BIG STORY"
+          headline="The web went loud, and nobody noticed"
+          deck="After a decade of beige dashboards and gradient hero sections, the internet rediscovered hazard tape. An investigation, in color blocks."
+          byline="BY ELENA WONG"
+          timestamp="4 MIN READ"
+          fill="#3cffd0"
+          textColor="#000"
+        />
+      </div>
+      <StoryStream items={storyItems} />
+      <TileGrid tiles={tiles} />
+      <Newsletter />
+      <Footer />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
